@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import OpenAI from 'openai';
 import { AllModels, GradientGenerationResponseSchema, type GeneratedGradient, type GenerationStat } from './types';
-import { DefaultLogo } from './DefaultLogo';
 import './App.css';
 
 const hexColorRegex = /#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b/;
@@ -591,7 +590,7 @@ function App() {
                                     type="password"
                                     value={apiKey}
                                     onChange={(e) => setApiKey(e.target.value)}
-                                    placeholder="sk-..."
+                                    placeholder="..."
                                 />
                             </div>
 

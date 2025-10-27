@@ -197,6 +197,10 @@
   color: #666;
 }
 
+.gradient-name {
+    margin-bottom: 1rem;
+}
+
 .json-example h3 {
   margin-top: 0;
   margin-bottom: 1rem;
@@ -612,6 +616,13 @@
 .stat-timestamp {
   font-size: 0.85rem;
   white-space: nowrap;
+}
+
+.stat-index {
+  text-align: center;
+  font-weight: 600;
+  color: #667eea;
+  font-family: 'Courier New', monospace;
 }
 
 .stat-model {

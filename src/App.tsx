@@ -192,7 +192,7 @@ const DEFAULT_SYSTEM_PROMPT = `You are an expert color designer specializing in 
 Your expertise includes:
 - Color theory and harmony (complementary, analogous, triadic, monochromatic)
 - Understanding brand psychology and industry-specific color associations
-- Creating visually balanced gradients with smooth or dynamic transitions
+- Creating visually balanced gradients with smooth color blending
 - Selecting color combinations that convey specific moods and emotions
 
 Generate gradients that are:
@@ -346,13 +346,9 @@ function App() {
                                                     additionalProperties: false
                                                 }
                                             },
-                                            transitionStyle: {
-                                                type: 'string',
-                                                enum: ['smooth', 'sharp', 'ease-in', 'ease-out', 'stepped']
-                                            },
                                             description: { type: 'string' }
                                         },
-                                        required: ['name', 'type', 'angle', 'position', 'colorStops', 'transitionStyle', 'description'],
+                                        required: ['name', 'type', 'angle', 'position', 'colorStops', 'description'],
                                         additionalProperties: false
                                     }
                                 }
@@ -423,16 +419,10 @@ function App() {
             .map((stop) => `${stop.color} ${stop.position * 100}%`)
             .join(', ');
 
-        const transitionFunction = gradient.transitionStyle === 'ease-in' ? 'cubic-bezier(0.47, 0, 0.745, 0.715)'
-            : gradient.transitionStyle === 'ease-out' ? 'cubic-bezier(0.39, 0.575, 0.565, 1)'
-                : gradient.transitionStyle === 'sharp' ? 'cubic-bezier(0.4, 0.0, 0.6, 1)'
-                    : gradient.transitionStyle === 'stepped' ? 'steps(4)'
-                        : 'linear';
-
         const css =
             gradient.type === 'linear'
-                ? `background: linear-gradient(${gradient.angle ?? 90}deg, ${colorStops});\ntransition: background ${transitionFunction} 0.3s;`
-                : `background: radial-gradient(circle at ${gradient.position ?? 'center'}, ${colorStops});\ntransition: background ${transitionFunction} 0.3s;`;
+                ? `background: linear-gradient(${gradient.angle ?? 90}deg, ${colorStops});`
+                : `background: radial-gradient(circle at ${gradient.position ?? 'center'}, ${colorStops});`;
 
         navigator.clipboard.writeText(css);
     };
@@ -464,6 +454,7 @@ function App() {
     const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file && file.type === 'image/svg+xml') {
+            getGradientUrl
             const reader = new FileReader();
             reader.onload = (e) => {
                 const svgContent = e.target?.result as string;
@@ -499,8 +490,10 @@ function App() {
     const handleDownloadStatsCSV = () => {
         if (generationStats.length === 0) return;
 
-        // Create CSV header
+        // Create CSV header (using tab as separator)
         const headers = [
+            'Index',
+            'Timestamp',
             'Model',
             'Business Name',
             'Industry',
@@ -512,8 +505,10 @@ function App() {
             'Prompt'
         ];
 
-        // Create CSV rows
+        // Create CSV rows (using tab as separator)
         const rows = generationStats.map(stat => [
+            stat.index.toString(),
+            new Date(stat.timestamp).toLocaleString(),
             stat.model,
             stat.businessName,
             stat.industry,
@@ -522,21 +517,21 @@ function App() {
             stat.tokenOut.toString(),
             stat.tokenTotal.toString(),
             stat.gradientsGenerated.toString(),
-            `"${stat.prompt.replace(/"/g, '""')}"` // Escape quotes in prompt
+            stat.prompt.replace(/[\t\n\r]/g, ' ') // Remove tabs and newlines from prompt
         ]);
 
-        // Combine headers and rows
-        const csvContent = [
-            headers.join('|'),
-            ...rows.map(row => row.join('|'))
+        // Combine headers and rows with tab separator
+        const tsvContent = [
+            headers.join('\t'),
+            ...rows.map(row => row.join('\t'))
         ].join('\n');
 
-        // Create and download CSV file
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        // Create and download TSV file (tab-separated values)
+        const blob = new Blob([tsvContent], { type: 'text/tab-separated-values;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `gradient-generation-stats-${new Date().toISOString().split('T')[0]}.csv`;
+        link.download = `gradient-generation-stats-${new Date().toISOString().split('T')[0]}.tsv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -756,9 +751,6 @@ function App() {
                                                 {gradient.type === 'linear' && (
                                                     <span className="gradient-angle">{gradient.angle}°</span>
                                                 )}
-                                                {gradient.transitionStyle && (
-                                                    <span className="gradient-transition">{gradient.transitionStyle}</span>
-                                                )}
                                             </div>
                                             {gradient.description && (
                                                 <p className="gradient-description">{gradient.description}</p>
@@ -796,7 +788,7 @@ function App() {
                                             onClick={handleDownloadStatsCSV}
                                             className="download-csv-btn"
                                         >
-                                            📥 Download CSV
+                                            📥 Download TSV
                                         </button>
                                         <button
                                             onClick={handleClearStats}
@@ -812,6 +804,8 @@ function App() {
                                         <table className="stats-table">
                                             <thead>
                                                 <tr>
+                                                    <th>#</th>
+                                                    <th>Timestamp</th>
                                                     <th>Model</th>
                                                     <th>Business</th>
                                                     <th>Industry</th>
@@ -825,7 +819,10 @@ function App() {
                                             <tbody>
                                                 {generationStats.map((stat) => (
                                                     <tr key={stat.id}>
-
+                                                        <td className="stat-index">{stat.index}</td>
+                                                        <td className="stat-timestamp">
+                                                            {new Date(stat.timestamp).toLocaleString()}
+                                                        </td>
                                                         <td className="stat-model">{stat.model}</td>
                                                         <td className="stat-business">{stat.businessName}</td>
                                                         <td className="stat-industry">{stat.industry}</td>

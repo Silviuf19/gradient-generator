@@ -38,10 +38,6 @@ export const GeneratedGradientSchema = z.object({
     .optional()
     .default("center"),
   colorStops: z.array(ColorStopSchema).min(2),
-  transitionStyle: z
-    .enum(["smooth", "sharp", "ease-in", "ease-out", "stepped"])
-    .optional()
-    .default("smooth"),
   description: z.string().optional().default(""),
 });
 
